@@ -1,0 +1,3 @@
+{% extends 'ops/base.html' %}{% block main %}
+<div class="section-head"><h1>{{ title }}</h1>{% if manage %}<a class="button" href="{% url 'job_new' %}">+ عمل جديد</a>{% endif %}</div>
+<div class="cards">{% for j,cost in rows %}<article class="panel"><span class="eyebrow">{{ j.code }}</span><h2><a href="{% url 'job_detail' j.pk %}">{{ j.name }}</a></h2><p>{{ j.client }} · {% if j.is_open %}مفتوح{% else %}مغلق{% endif %}</p><p>{% if manage %}التكلفة المعتمدة{% else %}المصروفات المعتمدة المتاحة لك{% endif %}: {{ cost|floatformat:2 }} ج.م</p>{% if manage %}<a href="{% url 'job_edit' j.pk %}">تعديل</a>{% endif %}</article>{% empty %}<p>لا توجد أعمال ظاهرة لك.</p>{% endfor %}</div>{% endblock %}

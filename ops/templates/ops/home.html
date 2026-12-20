@@ -1,0 +1,10 @@
+{% extends 'ops/base.html' %}
+{% block main %}
+<section class="intro"><div><p class="eyebrow">MASCHINE PRODUCTION / OPERATIONS</p><h1>{{ title }}</h1><p class="muted">{% if read_only %}عرض رقابي فقط. تم تسجيل الدخول لهذا العرض في سجل التدقيق.{% else %}متابعة المصروفات والعُهد والأعمال من مكان واحد.{% endif %}</p></div>
+{% if not read_only %}<div class="buttons">{% if user.role != 'employee' %}<a class="button ghost" href="{% url 'reports' %}?kind=paid&amp;basis=paid">تقرير المدفوع فعليًا</a>{% endif %}{% if user.role != 'owner' %}<a class="button" href="{% url 'expense_new' %}">+ مصروف جديد</a><a class="button ghost" href="{% url 'advance_new' %}">طلب عهدة</a>{% endif %}</div>{% endif %}
+</section>
+<div class="metrics">{% for label,value in metrics %}<section class="panel metric"><p>{{ label }}</p><strong>{{ value }}</strong></section>{% endfor %}</div>
+<section class="panel"><div class="section-head"><h2>آخر المصروفات</h2>{% if not read_only %}<a href="{% url 'expenses' %}">عرض الكل ←</a>{% endif %}</div>
+{% include 'ops/expense_table.html' with items=latest %}
+</section>
+{% endblock %}

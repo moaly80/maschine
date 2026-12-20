@@ -1,0 +1,6 @@
+{% extends 'ops/base.html' %}{% block main %}
+<div class="section-head"><h1>{{ title }}</h1><a href="{% url 'jobs' %}">رجوع للأعمال</a></div>
+<section class="panel"><p>{{ j.client }} · {% if j.is_open %}مفتوح{% else %}مغلق{% endif %}</p>
+<h2>المصروفات المعتمدة</h2>
+{% if manage %}{% include 'ops/expense_table.html' %}{% else %}<div class="scroll"><table><thead><tr><th>التاريخ</th><th>الفئة</th><th>المبلغ ج.م</th></tr></thead><tbody>{% for e in items %}<tr><td>{{ e.spent_on|date:"Y-m-d" }}</td><td>{{ e.get_category_display }}</td><td>{{ e.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3">لا توجد مصروفات معتمدة متاحة.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>{% endblock %}

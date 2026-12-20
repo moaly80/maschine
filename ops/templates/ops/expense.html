@@ -1,0 +1,14 @@
+{% extends 'ops/base.html' %}{% block main %}
+<div class="section-head"><h1>{{ title }}</h1><div class="buttons"><a href="{% url 'expenses' %}">رجوع للمصروفات</a>{% if can_edit %}<a class="button ghost" href="{% url 'expense_edit' e.pk %}">تعديل</a>{% endif %}</div></div>
+<section class="panel">
+<p><span class="pill {{ e.state }}">{{ e.get_state_display }}</span> {% if e.cancel_state %}{{ e.get_cancel_state_display }}{% endif %}</p>
+<dl>
+<dt>الموظف</dt><dd>{{ e.employee }}</dd><dt>المبلغ</dt><dd>{{ e.amount|floatformat:2 }} ج.م</dd><dt>العمل</dt><dd>{{ e.job|default:"مصروف عام" }}</dd><dt>التاريخ</dt><dd>{{ e.spent_on|date:"Y-m-d" }}</dd><dt>المورد</dt><dd>{{ e.supplier }}</dd><dt>الفئة</dt><dd>{{ e.get_category_display }}</dd><dt>طريقة الدفع</dt><dd>{{ e.get_method_display }}</dd><dt>مصدر الدفع</dt><dd>{{ e.get_source_display }}</dd><dt>المستند</dt><dd>{{ e.get_document_display }} · {{ e.doc_detail }}{% if e.receipt %} · <a href="{% url 'receipt' e.pk %}">تنزيل الصورة</a>{% endif %}</dd><dt>ملاحظات</dt><dd>{{ e.notes|default:"—" }}</dd><dt>حالة الدفع</dt><dd>{% if e.paid_on %}مدفوع {{ e.paid_on|date:"Y-m-d" }}{% elif e.due %}المبلغ مستحق للموظف{% else %}لم يُسجّل دفع{% endif %}</dd>
+{% if e.cancel_reason %}<dt>سبب طلب الإلغاء</dt><dd>{{ e.cancel_reason }}</dd>{% endif %}
+</dl></section>
+{% if actions %}<section class="panel"><h2>الإجراءات</h2><div class="action-grid">
+{% for value,label in actions %}<form class="action" method="post" action="{% url 'expense_action' e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="{{ value }}"><input type="hidden" name="revision" value="{{ e.revision }}">
+{% if value == 'paid' %}<label>تاريخ الدفع <input required type="date" name="date" value="{{ date|date:'Y-m-d' }}"></label>{% elif value == 'reject' or value == 'cancel_accept' or value == 'cancel_decline' or value == 'cancel_request' %}
+<label>السبب <input required maxlength="250" name="note"></label>{% if value == 'cancel_accept' and e.paid_on %}<label class="check"><input required type="checkbox" name="reconciled" value="1">تمت تسوية الدفع خارج النظام</label>{% endif %}{% endif %}
+<button {% if value == 'cancel_decline' or value == 'reject' %}class="ghost"{% endif %}>{{ label }}</button></form>{% endfor %}
+</div></section>{% endif %}{% endblock %}

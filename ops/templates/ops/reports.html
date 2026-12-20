@@ -1,0 +1,8 @@
+{% extends 'ops/base.html' %}{% block main %}
+<div class="section-head"><div><p class="eyebrow">MASCHINE PRODUCTION / REPORTING</p><h1>{{ title }}</h1></div><a class="button ghost" href="?kind=paid&amp;basis=paid">المدفوع فعليًا</a></div><section class="panel"><form method="get"><div class="fields grid">{{ filters.as_div }}</div><div class="buttons"><button>عرض التقرير</button><a class="button ghost" href="?{{ query }}&amp;format=xlsx">تصدير Excel</a><a class="button ghost" href="?{{ query }}&amp;format=pdf">تصدير PDF</a></div></form>
+<p class="muted">«تاريخ الدفع» يضم المصروفات المعتمدة اللي اتسجّل دفعها، مش كشف حركة البنك. كشف العهدة يُصفَّى بالتاريخ والموظف فقط، عشان الرصيد يفضل متصل بكل التحويلات والمصروفات المعتمدة.</p></section>
+{% if summary != None %}<p class="report-basis">{{ basis_label }} · إجماليات الفلاتر الحالية</p>
+<div class="metrics">{% for label,value in summary %}<section class="panel metric"><p>{{ label }}</p><strong>{{ value|floatformat:2 }} ج.م</strong></section>{% endfor %}</div>{% endif %}
+<section class="panel">{% if truncated %}<p class="notice">العرض هنا أول ٣٠٠ صف. استخدم التصدير أو ضيّق الفترة.</p>{% endif %}
+<div class="scroll"><table><thead><tr>{% for h in head %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% empty %}<tr><td>لا توجد نتائج للفلاتر الحالية.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% if items.has_other_pages %}<div class="buttons pagination">
+{% if items.has_previous %}<a href="?page={{ items.previous_page_number }}&amp;state={{ request.GET.state|urlencode }}&amp;cancel={{ request.GET.cancel|urlencode }}">السابق</a>{% endif %}
+<span>{{ items.number }} / {{ items.paginator.num_pages }}</span>
+{% if items.has_next %}<a href="?page={{ items.next_page_number }}&amp;state={{ request.GET.state|urlencode }}&amp;cancel={{ request.GET.cancel|urlencode }}">التالي</a>{% endif %}
+</div>{% endif %}

@@ -1,0 +1,10 @@
+{% extends 'ops/base.html' %}{% block main %}
+<div class="section-head"><h1>{{ title }}</h1>{% if not owner %}<a class="button" href="{% url 'advance_new' %}">+ طلب عهدة</a>{% endif %}</div>
+<div class="cards">{% for item in rows %}<section class="panel"><h2>{{ item.advance.employee }} · #{{ item.advance.pk }}</h2><p class="muted">{% if item.advance.closed_at %}مغلقة{% else %}مفتوحة{% endif %}</p><dl>
+<dt>إجمالي المحوّل</dt><dd>{{ item.funds|floatformat:2 }} ج.م</dd><dt>المصروف المعتمد</dt><dd>{{ item.spent|floatformat:2 }} ج.م</dd><dt>الرصيد</dt><dd>{{ item.balance|floatformat:2 }} ج.م</dd><dt>آخر تحويل</dt><dd>{{ item.latest.transferred_on|date:"Y-m-d"|default:"—" }}</dd></dl>
+{% if manage and not item.advance.closed_at and not item.balance %}<form method="post" action="{% url 'advance_close' item.advance.pk %}">{% csrf_token %}<button class="ghost">إغلاق العهدة</button></form>{% endif %}
+</section>{% empty %}<p>لا توجد عُهد مسجلة.</p>{% endfor %}</div>
+<section class="panel"><h2>طلبات العُهد</h2><div class="scroll"><table><thead><tr><th>الموظف</th><th>التاريخ</th><th>المبلغ</th><th>السبب</th><th>الحالة</th>{% if owner %}<th>الإجراء</th>{% endif %}</tr></thead><tbody>
+{% for req in requests %}<tr><td>{{ req.employee }}</td><td>{{ req.requested_at|date:"Y-m-d" }}</td><td>{{ req.amount|floatformat:2 }} ج.م</td><td>{{ req.reason|default:"—" }}</td><td>{{ req.get_state_display }}</td>{% if owner %}<td>
+{% if req.state == 'pending' %}<form method="post" class="buttons" action="{% url 'advance_action' req.pk %}">{% csrf_token %}<button name="action" value="approve">موافقة</button><button class="ghost" name="action" value="reject">رفض</button></form>{% elif req.state == 'approved' %}<form method="post" class="buttons" action="{% url 'advance_action' req.pk %}">{% csrf_token %}<label>تاريخ التحويل <input required type="date" name="date" value="{{ date|date:'Y-m-d' }}"></label><button name="action" value="transfer">تأكيد تحويل تم خارج النظام</button></form>{% endif %}
+</td>{% endif %}</tr>{% empty %}<tr><td colspan="6">لا توجد طلبات.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

@@ -1,0 +1,65 @@
+x-runtime: &runtime
+  MP_SECRET_KEY: ${MP_SECRET_KEY:?set MP_SECRET_KEY}
+  MP_HOSTS: ${MP_DOMAIN:?set MP_DOMAIN}
+  MP_TRUST_PROXY: "1"
+  MP_DB_HOST: db
+  MP_DB_NAME: maschine
+  MP_PRIVATE_FILES: /data/receipts
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: mp_schema
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: maschine
+      MP_APP_DB_PASSWORD: ${MP_APP_DB_PASSWORD:?set MP_APP_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U mp_schema -d maschine -h 127.0.0.1"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    build: .
+    environment:
+      <<: *runtime
+      MP_DB_USER: mp_schema
+      MP_DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python","manage.py","migrate","--noinput"]
+  web:
+    build: .
+    environment:
+      <<: *runtime
+      MP_DB_USER: mp_runtime
+      MP_DB_PASSWORD: ${MP_APP_DB_PASSWORD}
+    volumes:
+      - receipts:/data/receipts
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  proxy:
+    image: caddy:2
+    environment:
+      MP_DOMAIN: ${MP_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    restart: unless-stopped
+volumes:
+  pgdata:
+  receipts:
+  certs:
+  caddy_config:

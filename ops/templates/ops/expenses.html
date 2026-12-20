@@ -1,0 +1,4 @@
+{% extends 'ops/base.html' %}{% block main %}
+<div class="section-head"><h1>{{ title }}</h1>{% if user.role != 'owner' %}<a class="button" href="{% url 'expense_new' %}">+ مصروف جديد</a>{% endif %}</div>
+<section class="panel"><form method="get" class="filters"><label>الحالة<select name="state"><option value="">الكل</option>{% for value,label in states %}<option value="{{ value }}" {% if request.GET.state == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><label class="check"><input type="checkbox" name="cancel" value="1" {% if request.GET.cancel == '1' %}checked{% endif %}> طلبات الإلغاء فقط</label><button class="ghost">تصفية</button></form>
+{% include 'ops/expense_table.html' %}{% include 'ops/pager.html' %}</section>{% endblock %}

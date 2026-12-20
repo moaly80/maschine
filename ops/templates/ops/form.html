@@ -1,0 +1,12 @@
+{% extends 'ops/base.html' %}
+{% block main %}
+<section class="panel formpage">
+<h1>{{ title }}</h1>
+{% if intro %}<p class="muted">{{ intro }}</p>{% endif %}
+<form method="post" {% if expense_form %}enctype="multipart/form-data"{% endif %} {% if action %}action="{{ action }}"{% endif %}>
+{% csrf_token %}
+<div class="fields {% if expense_form %}grid{% endif %}">{{ form.as_div }}</div>
+<div class="buttons">{% if expense_form %}{% if not submitted %}<button class="ghost" name="intent" value="draft">حفظ مسودة</button>{% endif %}<button name="intent" value="submit">{% if submitted %}حفظ التعديل{% else %}إرسال للمحاسب{% endif %}</button>{% else %}<button>{{ button }}</button>{% endif %}</div>
+</form></section>
+{% if not user.is_authenticated %}<p class="install">للتثبيت: افتح الموقع من المتصفح واختر «إضافة إلى الشاشة الرئيسية». على الآيفون استخدم قائمة المشاركة في Safari.</p>{% endif %}
+{% endblock %}
